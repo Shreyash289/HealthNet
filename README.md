@@ -35,7 +35,7 @@ Tap where it hurts on a 3D body, or write it in English, Hindi or Hinglish. Heal
 | **Check a doctor** | Name and number against the Indian Medical Register, with each degree explained | Provider details against the NPI registry and the federal exclusion list, one at a time or as a CSV |
 | **Help** | Helplines, Ayushman Bharat, Jan Aushadhi, eSanjeevani, OPD booking and blood stock | Helplines, low-cost clinics and insurance, plus a call log that becomes a letter to your plan |
 
-Choosing a place opens Google Maps with directions from where you are. The India pages are also in Hindi.
+Choosing a place opens Google Maps with directions from where you are. A button switches the India pages between English and Hindi.
 
 ## How well it works
 
@@ -61,14 +61,14 @@ The records are real, but the errors in them were generated, so real directories
 
 ## How it works
 
-1. **Written rules read the symptoms in the browser.** They pick one or two types of doctor and look for danger signs. If the site owner has switched Gemini on, it reads the text too and can improve the choice.
+1. **Written rules read the symptoms in the browser.** They pick one or two types of doctor and look for danger signs. On the live site, Google's Gemini then reads the text too and can improve the choice. If it takes longer than 6 seconds or fails, the rules' answer is shown.
 2. **The location becomes a search.** Places come from OpenStreetMap: clinics that match the doctor type first, nearest first, then general hospitals that may have the department.
 3. **The chosen place opens in Google Maps** with directions.
 
 - **The 3D body does a job.** Tapping a part offers common symptoms for it, and typing lights up the parts you mention. Each part shares one colour with its doctor and the pins on the map. It is described once in [`components/body/parts.ts`](components/body/parts.ts), which draws both the 3D figure and a flat one for phones without 3D. A row of buttons does the same for keyboards and screen readers.
 - **Danger signs cannot be overruled.** The rules are in [`lib/care/lexicon.ts`](lib/care/lexicon.ts). Gemini can raise the urgency but never lower it.
 - **It understands "no".** "Seene mein dard nahi hai" does not count as chest pain. See [`lib/care/match.ts`](lib/care/match.ts).
-- **Private by default.** Symptoms stay in the browser unless Gemini is switched on, and the page says which. The map service gets a location rounded to about 1 km.
+- **It says where your words go.** On the live site they are sent to Gemini, and the page says so next to the button. Without a Gemini key, symptoms never leave the browser. When the rules spot an emergency, they answer at once and nothing is sent. The map service gets a location rounded to about 1 km.
 - **An outage is never shown as an answer.** If the register or the map is down, the page says so instead of "not found". If the map service refuses the server, the browser asks it directly.
 - **The register is handled with care.** Birth dates, parents' names and home addresses are dropped on arrival. The register has gaps, so "not found" is never treated as proof of anything.
 - **US provider checks are fixed rules** over public records, in [`lib/verify.ts`](lib/verify.ts). Only an NPI match counts as excluded; a name match is shown as possible.
