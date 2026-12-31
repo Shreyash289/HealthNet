@@ -1,12 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { combine, improve } from '@/lib/care/ai';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { aiEnabled, aiWorks, combine, improve } from '@/lib/care/ai';
 import { triage } from '@/lib/care/triage';
 
 const phrase = [{ en: 'chest pain', hi: 'सीने में दर्द' }];
 type Answer = Parameters<typeof combine>[1];
 const say = (over: Partial<Answer>): Answer => ({ about_health: true, doctors: [{ type: 'gp', because: phrase }], urgency: 'routine', ...over });
 
-describe('Claude can add to the rules but not weaken them', () => {
+describe('Gemini can add to the rules but not weaken them', () => {
   it('keeps an emergency the rules raised', () => {
     const r = combine(triage('chest pain and sweating'), say({ urgency: 'routine' }));
     expect(r.urgency).toBe('emergency');
@@ -25,13 +25,13 @@ describe('Claude can add to the rules but not weaken them', () => {
     expect(combine(triage('fever', 'child'), say({})).doctors.map((d) => d.id)).toEqual(['paeds']);
     expect(combine(triage('back pain', 'pregnant'), say({ doctors: [{ type: 'ortho', because: phrase }] })).doctors.map((d) => d.id)).toEqual(['gynae', 'ortho']);
   });
-  it('keeps the rules when Claude says it is not about health', () => {
+  it('keeps the rules when Gemini says it is not about health', () => {
     const rules = triage('toothache');
     expect(combine(rules, say({ about_health: false })).doctors).toEqual(rules.doctors);
   });
 });
 
-describe('when Claude does not answer', () => {
+describe('when Gemini does not answer', () => {
   afterEach(() => vi.restoreAllMocks());
   it('uses the rules after an error, and does not log the symptoms', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -45,26 +45,89 @@ describe('when Claude does not answer', () => {
   });
 });
 
-it('sends the request the API expects and reads the reply', async () => {
-  vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
-  vi.stubEnv('HEALTHNET_MODEL', '');
-  vi.resetModules();
-  const sent: { url: string; headers: Headers; body: Record<string, unknown> }[] = [];
-  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    sent.push({ url: String(url), headers: new Headers(init.headers), body: JSON.parse(String(init.body)) });
-    return Response.json({
-      id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 },
-      content: [{ type: 'text', text: JSON.stringify(say({ doctors: [{ type: 'neuro', because: [{ en: 'headache', hi: 'सिरदर्द' }] }] })) }],
+describe('the request to Gemini', () => {
+  const sent: { url: string; headers: Headers; body: Record<string, unknown> | null }[] = [];
+  /** Answers each call with the next reply, then repeats the last one. */
+  const google = (...replies: (() => Response)[]) => {
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      sent.push({ url: String(url), headers: new Headers(init.headers), body: init.body ? JSON.parse(String(init.body)) : null });
+      return replies[Math.min(sent.length, replies.length) - 1]!();
     });
+  };
+  const reply = (text: string, status = 'completed') => () => Response.json({
+    id: 'v1_1', object: 'interaction', model: 'gemini-helium', status,
+    steps: [{ type: 'thought', signature: 'abc' }, { type: 'model_output', content: [{ type: 'text', text }] }],
   });
-  const ai = await import('@/lib/care/ai');
-  const r = await ai.improve(triage('sir me dard'), 'sir me dard');
-  expect(r).toMatchObject({ source: 'ai', doctors: [{ id: 'neuro' }] });
-  expect(sent).toHaveLength(1);
-  expect(sent[0]!.url).toContain('/v1/messages');
-  expect(sent[0]!.headers.get('anthropic-beta')).toContain('server-side-fallback-2026-07-01');
-  expect(sent[0]!.body).toMatchObject({ model: 'claude-opus-5-6', fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } });
-  expect(sent[0]!.body).not.toHaveProperty('thinking');
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
+  const fail = (code: number) => () => Response.json({ error: { code: 'x', message: 'sir me dard' } }, { status: code });
+  const good = JSON.stringify(say({ doctors: [{ type: 'neuro', because: [{ en: 'headache', hi: 'सिरदर्द' }] }] }));
+  const rules = triage('sir me dard');
+  const ask = () => improve(rules, 'sir me dard');
+
+  beforeEach(() => {
+    sent.length = 0;
+    vi.stubEnv('GEMINI_API_KEY', ' test-only\n');
+    vi.stubEnv('GEMINI_MODEL', '');
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+  it('is what the API expects, and the reply is used', async () => {
+    google(reply(good));
+    expect(await ask()).toMatchObject({ source: 'ai', doctors: [{ id: 'neuro' }] });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
+    // Spaces picked up while copying the key are dropped.
+    expect(sent[0]!.headers.get('x-goog-api-key')).toBe('test-only');
+    expect(sent[0]!.body).toMatchObject({
+      model: 'gemini-helium', generation_config: { thinking_level: 'low' },
+      response_format: { type: 'text', mime_type: 'application/json', schema: { type: 'object', required: ['about_health', 'doctors', 'urgency'] } },
+    });
+    expect(JSON.stringify(sent[0]!.body)).not.toContain('$schema');
+  });
+  it('asks Google not to store the symptoms', async () => {
+    google(reply(good));
+    await ask();
+    expect(sent[0]!.body).toHaveProperty('store', false);
+  });
+  it('uses the model the site owner chose', async () => {
+    vi.stubEnv('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+    google(reply(good));
+    await ask();
+    expect(sent[0]!.body).toHaveProperty('model', 'gemini-3.5-flash-lite');
+  });
+  it('tries once more when Google is overloaded', async () => {
+    google(fail(503), reply(good));
+    expect(await ask()).toMatchObject({ source: 'ai' });
+    expect(sent).toHaveLength(2);
+  });
+  it.each([['a wrong key', 400, 1], ['a used-up free quota', 429, 1], ['Google being down', 503, 2]])('falls back to the rules after %s', async (_, code, calls) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    google(fail(code));
+    expect(await ask()).toBe(rules);
+    expect(sent).toHaveLength(calls);
+    expect(log.mock.calls[0]).toContain(`HTTP ${code}`);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/dard|test-only/);
+  });
+  it.each([
+    ['is cut short', reply(good.slice(0, 40), 'incomplete')],
+    ['is not JSON', reply('sir me dard')],
+    ['names an unknown type of doctor', reply(good.replace('neuro', 'wizard'))],
+    ['is empty', reply('')],
+    ['has another shape', () => Response.json({ candidates: [] })],
+  ])('falls back to the rules when the reply %s', async (_, res) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    google(res);
+    expect(await ask()).toBe(rules);
+    expect(JSON.stringify(log.mock.calls)).not.toContain('dard');
+  });
+  it('can check the key without sending any symptoms', async () => {
+    google(() => Response.json({ name: 'models/gemini-helium' }), fail(400));
+    expect(await aiWorks()).toBe(true);
+    expect(await aiWorks()).toBe(false);
+    expect(sent[0]).toMatchObject({ url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-helium', body: null });
+  });
+  it('is off without a key', () => {
+    expect(aiEnabled()).toBe(true);
+    vi.stubEnv('GEMINI_API_KEY', ' ');
+    expect(aiEnabled()).toBe(false);
+  });
 });
