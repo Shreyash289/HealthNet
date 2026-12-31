@@ -4,6 +4,20 @@ Tap where it hurts on a 3D body, or write it in English, Hindi or Hinglish. Heal
 
 **Live:** https://health-net-pink.vercel.app
 
+## How it looks
+
+**1. Tap where it hurts.** Turn the 3D figure and tap a part, or type. The parts you mention light up.
+
+![The home page: a 3D clay figure with the knees selected, next to common knee and leg symptoms](docs/1-tap-the-body.webp)
+
+**2. See which doctor to visit.** One type, or two when the symptoms fit both. Each doctor has a colour.
+
+![Two result cards for knee pain: orthopaedic doctor first, or a physiotherapist](docs/2-which-doctor.webp)
+
+**3. Go to one near you.** The pins match the doctor's colour, and Directions opens Google Maps.
+
+![A list of orthopaedic clinics near Koramangala, Bengaluru, with a map and Directions buttons](docs/3-near-you.webp)
+
 ## The problem
 
 **People don't know which doctor to see.** Is a numb hand a bone problem or a nerve problem? A wrong guess costs a day and a fee. HealthNet suggests one type of doctor, or two when the symptoms fit both, and says which to try first.
