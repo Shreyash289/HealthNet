@@ -11,14 +11,15 @@ export function Sign({ id, because, lead, tone }: { id: SpecialtyId; because: Ph
   const { country, lang, t, pick } = useLang();
   const s = specialty(id, country);
   return (
-    <article className={`stand-up tone-${tone} pb-2.5`}>
-      <Tilt className="sign grid h-full grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3">
-        <div>
+    <article className={`stand-up @container min-w-0 tone-${tone} pb-2.5`}>
+      {/* The picture only sits beside the name when the card is wide enough for the longest one, "Gastroenterologist". */}
+      <Tilt className="sign grid h-full grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-4 gap-y-3">
+        <div className="col-span-2 min-w-0 @md:col-span-1">
           {lead && <p className="mb-1 font-semibold text-tone-quiet">{lead}</p>}
-          <h3 className="text-[1.85rem] font-extrabold leading-tight">{s[lang]}</h3>
+          <h3 className="text-[1.75rem] font-extrabold leading-tight wrap-anywhere @md:text-[1.85rem]">{s[lang]}</h3>
         </div>
-        <BodyShot shot={LOOKS[id].shot} className="size-24 sm:size-28" />
-        <p className="col-span-2">{lang === 'hi' ? s.aboutHi : s.aboutEn}</p>
+        <BodyShot shot={LOOKS[id].shot} className="col-start-2 row-start-2 size-20 @md:row-span-2 @md:row-start-1 @md:size-28" />
+        <p className="col-start-1 row-start-2 min-w-0">{lang === 'hi' ? s.aboutHi : s.aboutEn}</p>
         {because.length > 0 && <p className="col-span-2 border-t-2 border-current/25 pt-3 text-tone-quiet">{t('You mentioned', 'आपने बताया')}: <span className="font-bold text-tone-ink">{because.map(pick).join(', ')}</span></p>}
       </Tilt>
     </article>

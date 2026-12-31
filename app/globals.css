@@ -113,7 +113,8 @@
   .stand-up { animation: stand-up 520ms cubic-bezier(0.2, 1.2, 0.35, 1) backwards; transform-origin: 50% 100%; }
   .stand-up + .stand-up { animation-delay: 110ms; }
 }
-@keyframes stand-up { from { opacity: 0; transform: perspective(900px) rotateX(-62deg) translateY(24px); } }
+/* It leans away, never towards you: anything wider than the screen, even for a moment, makes phones zoom the page out. */
+@keyframes stand-up { from { opacity: 0; transform: perspective(900px) rotateX(62deg) translateY(24px); } }
 
 .pin { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50% 50% 50% 3px; rotate: -45deg; background: var(--tone, #0f7040); color: var(--tone-ink, #fff); border: 2px solid #fff; box-shadow: -2px 2px 0 1px var(--tone-edge, #084526), -4px 5px 6px #0005; font: 800 14px/1 'Anek Latin Variable', sans-serif; transition: scale 140ms; }
 .pin > span { rotate: 45deg; }
