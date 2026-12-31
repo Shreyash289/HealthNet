@@ -11,12 +11,13 @@ export function CountryChoice({ label, query = '', small = false }: { label: str
   const path = usePathname();
   const { lang } = useLang();
   const now = countryOf(path);
+  const names = lang === 'hi' ? HINDI : { in: COUNTRIES.in.name, us: COUNTRIES.us.name };
   return (
     <div role="group" aria-label={label} className="inline-flex rounded-md border border-line bg-sunken p-0.5">
       {(Object.keys(COUNTRIES) as Country[]).map((c) => (
         <Link key={c} href={sameJobIn(c, path) + query} scroll={small} aria-current={c === now ? 'true' : undefined}
           className={`rounded px-3 font-semibold ${small ? 'py-1.5' : 'py-2'} ${c === now ? 'bg-sign text-sign-ink' : 'text-muted hover:text-ink'}`}>
-          {lang === 'hi' ? HINDI[c] : small && c === 'us' ? <><span aria-hidden>US</span><span className="sr-only">United States</span></> : COUNTRIES[c].name}
+          {small && c === 'us' ? <><span aria-hidden>US</span><span className="sr-only">{names[c]}</span></> : names[c]}
         </Link>
       ))}
     </div>
