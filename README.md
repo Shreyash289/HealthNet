@@ -74,7 +74,7 @@ Then open http://localhost:3000. No keys are needed. These settings are optional
 | Setting | What it does |
 | --- | --- |
 | `GEMINI_API_KEY` | Lets Google's Gemini read the symptoms as well as the rules. Open `/api/status` to see if the key works |
-| `GEMINI_MODEL` | Which Gemini model to use. The default is `gemini-helium`; `gemini-3.5-flash-lite` costs less |
+| `GEMINI_MODEL` | Which Gemini model to use. The default is `gemini-3.5-flash-lite`, the fastest. Answers that take over 6 seconds are dropped and the rules are used |
 | `APP_USER_AGENT` | How the app names itself to the map services. Set your own if you run a copy |
 | `DNS_SERVERS` | For example `1.1.1.1`, if your network cannot find `npiregistry.cms.hhs.gov` |
 

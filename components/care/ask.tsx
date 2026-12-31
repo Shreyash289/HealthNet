@@ -20,7 +20,7 @@ let carried: { text: string; who: Who; answer: Triage } | null = null;
 
 async function askServer(text: string, who: Who, country: Country): Promise<Triage | null> {
   try {
-    const res = await fetch('/api/triage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, who, country }), signal: AbortSignal.timeout(28_000) });
+    const res = await fetch('/api/triage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, who, country }), signal: AbortSignal.timeout(9_000) });
     return res.ok ? ((await res.json()) as Triage) : null;
   } catch { return null; }
 }
