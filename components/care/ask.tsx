@@ -102,7 +102,7 @@ export function Ask({ ai }: { ai: boolean }) {
           <button className="btn min-h-13 px-6 text-lg" disabled={thinking || text.trim().length < 2}>{thinking ? t('Reading…', 'पढ़ रहे हैं…') : t('Find the right doctor', 'सही डॉक्टर बताएँ')}</button>
         </div>
         <p className="text-sm text-muted">{ai
-          ? t('What you type is sent to Claude, an AI by Anthropic, to pick the type of doctor. HealthNet does not save it.', 'आप जो लिखते हैं वह डॉक्टर का प्रकार चुनने के लिए Claude (Anthropic का AI) को भेजा जाता है। HealthNet इसे सेव नहीं करता।')
+          ? t('What you type is sent to Gemini, an AI by Google, to pick the type of doctor. Google may keep it, read it and use it to improve its products, so leave out names and phone numbers. HealthNet does not save it.', 'आप जो लिखते हैं वह डॉक्टर का प्रकार चुनने के लिए Gemini (Google का AI) को भेजा जाता है। Google इसे रख सकता है, पढ़ सकता है और अपने प्रोडक्ट सुधारने में इस्तेमाल कर सकता है, इसलिए नाम और फ़ोन नंबर न लिखें। HealthNet इसे सेव नहीं करता।')
           : t('What you type stays on this device.', 'आप जो लिखते हैं वह इसी फ़ोन या कंप्यूटर पर रहता है।')}</p>
       </form>
       {!answer && <Board />}

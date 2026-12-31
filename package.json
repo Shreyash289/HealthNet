@@ -19,7 +19,6 @@
     "data:leie": "node --import tsx scripts/build-leie.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/anek-devanagari": "^6.0.0",
     "@fontsource-variable/anek-latin": "^6.0.2",
     "@fontsource-variable/public-sans": "^6.0.2",

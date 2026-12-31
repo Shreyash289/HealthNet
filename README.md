@@ -33,7 +33,7 @@ Choosing a place opens Google Maps with directions from where you are. The India
 | At least one of the types suggested is sensible | **92%** |
 | Always answering "general physician" | 58% |
 
-The dataset is in English and covers 22 conditions. Hindi and Hinglish are covered by a smaller hand-written set in [`tests/data/cases.ts`](tests/data/cases.ts). Which doctor suits which condition was decided for this project, and no doctor has reviewed it. Run `npm run accuracy` to repeat the test.
+The dataset is in English and covers 22 conditions. Hindi and Hinglish are covered by a smaller hand-written set in [`tests/data/cases.ts`](tests/data/cases.ts). Which doctor suits which condition was decided for this project, and no doctor has reviewed it. These scores are for the written rules alone, not for Gemini. Run `npm run accuracy` to repeat the test.
 
 **Checking a US provider.** Version 1 gave 60 points to any NPI that existed and never compared the name, so "Mickey Mouse" with a real doctor's NPI came out as **75% verified**. This version was tested on 360 real registry records that were not used while writing the rules:
 
@@ -47,13 +47,13 @@ The records are real, but the errors in them were generated, so real directories
 
 ## How it works
 
-1. **Written rules read the symptoms in the browser.** They pick one or two types of doctor and look for danger signs. If the site owner has switched Claude on, it reads the text too and can improve the choice.
+1. **Written rules read the symptoms in the browser.** They pick one or two types of doctor and look for danger signs. If the site owner has switched Gemini on, it reads the text too and can improve the choice.
 2. **The location becomes a search.** Places come from OpenStreetMap: clinics that match the doctor type first, nearest first, then general hospitals that may have the department.
 3. **The chosen place opens in Google Maps** with directions.
 
-- **Danger signs cannot be overruled.** The rules are in [`lib/care/lexicon.ts`](lib/care/lexicon.ts). Claude can raise the urgency but never lower it.
+- **Danger signs cannot be overruled.** The rules are in [`lib/care/lexicon.ts`](lib/care/lexicon.ts). Gemini can raise the urgency but never lower it.
 - **It understands "no".** "Seene mein dard nahi hai" does not count as chest pain. See [`lib/care/match.ts`](lib/care/match.ts).
-- **Private by default.** Symptoms stay in the browser unless Claude is switched on, and the page says which. The map service gets a location rounded to about 1 km.
+- **Private by default.** Symptoms stay in the browser unless Gemini is switched on, and the page says which. The map service gets a location rounded to about 1 km.
 - **An outage is never shown as an answer.** If the register or the map is down, the page says so instead of "not found". If the map service refuses the server, the browser asks it directly.
 - **The register is handled with care.** Birth dates, parents' names and home addresses are dropped on arrival. The register has gaps, so "not found" is never treated as proof of anything.
 - **US provider checks are fixed rules** over public records, in [`lib/verify.ts`](lib/verify.ts). Only an NPI match counts as excluded; a name match is shown as possible.
@@ -73,8 +73,8 @@ Then open http://localhost:3000. No keys are needed. These settings are optional
 
 | Setting | What it does |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Lets Claude read the symptoms as well as the rules |
-| `HEALTHNET_MODEL` | Which Claude model to use. The default is `claude-opus-5-6`; `claude-haiku-5-5` costs less |
+| `GEMINI_API_KEY` | Lets Google's Gemini read the symptoms as well as the rules. Open `/api/status` to see if the key works |
+| `GEMINI_MODEL` | Which Gemini model to use. The default is `gemini-helium`; `gemini-3.5-flash-lite` costs less |
 | `APP_USER_AGENT` | How the app names itself to the map services. Set your own if you run a copy |
 | `DNS_SERVERS` | For example `1.1.1.1`, if your network cannot find `npiregistry.cms.hhs.gov` |
 
@@ -95,6 +95,7 @@ A GitHub Action refreshes the exclusion list on the 11th of each month.
 - OpenStreetMap has no star ratings and few clinics in small towns, so every list links to Google Maps as well.
 - The Indian Medical Register covers modern medicine only, not dentists, AYUSH doctors or physiotherapists.
 - It cannot tell whether a US provider takes your plan or new patients. Only a call can.
+- With Gemini on, [Google's terms](https://aistudio.google.com/docs/terms) apply. They rule out medical advice and sites aimed at under-18s, and let Google use text sent through a free key. Use a key from a project with billing on for real visitors.
 - Rate limits are counted per server instance, so they slow abuse but do not stop it.
 
 ## Data

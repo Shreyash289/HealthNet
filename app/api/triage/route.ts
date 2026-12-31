@@ -9,7 +9,7 @@ export const maxDuration = 30;
 
 const Body = z.object({ text: z.string().trim().min(2).max(600), who: z.enum(['adult', 'child', 'pregnant']).default('adult'), country: z.enum(['in', 'us']).default('in') });
 
-/** The browser can answer by itself. This is only called when the site owner has switched Claude on. */
+/** The browser can answer by itself. This is only called when the site owner has switched Gemini on. */
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: 'invalid' }, { status: 400 });
