@@ -179,7 +179,7 @@ export function Ask({ ai }: { ai: boolean }) {
             {answer.split && !emergency && first && second && (
               <p className="max-w-2xl">{t(`Start with the first one. If they find nothing, or send you on, see the second.`, 'पहले वाले से शुरू करें। अगर वहाँ कुछ न निकले या वे आगे भेजें, तो दूसरे को दिखाएँ।')}</p>
             )}
-            <div className={`grid gap-6 ${second ? 'md:grid-cols-2' : 'max-w-xl'}`}>
+            <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${second ? 'md:grid-cols-2' : 'max-w-xl'}`}>
               {first && <Sign {...first} tone={toneA} because={answer.understood ? first.because : []} lead={second ? t('Start here', 'यहाँ से शुरू करें') : undefined} />}
               {second && <Sign {...second} tone={toneB} lead={t('Or', 'या')} />}
             </div>
