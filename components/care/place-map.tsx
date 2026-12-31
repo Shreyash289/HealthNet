@@ -2,10 +2,11 @@
 import 'leaflet/dist/leaflet.css';
 import type { LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import { useEffect, useRef } from 'react';
+import type { Tone } from '@/lib/care/body';
 import type { Place, Point } from '@/lib/places/types';
 
 /** The list carries the same information, so the map is an extra for people who can see it. */
-export function PlaceMap({ from, places, active, onPick, label }: { from: Point; places: Place[]; active: string | null; onPick: (id: string) => void; label: string }) {
+export function PlaceMap({ from, places, tone, active, onPick, label }: { from: Point; places: Place[]; tone: Tone; active: string | null; onPick: (id: string) => void; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   const live = useRef<{ L: typeof import('leaflet'); map: LeafletMap; layer: LayerGroup } | null>(null);
   const pins = useRef(new Map<string, Marker>());
@@ -27,9 +28,9 @@ export function PlaceMap({ from, places, active, onPick, label }: { from: Point;
       const { map, layer } = live.current;
       layer.clearLayers();
       pins.current.clear();
-      L.marker([from.lat, from.lng], { icon: L.divIcon({ className: '', html: '<div class="you"></div>', iconSize: [16, 16] }), interactive: false, keyboard: false }).addTo(layer);
+      L.marker([from.lat, from.lng], { icon: L.divIcon({ className: '', html: '<div class="you"></div>', iconSize: [18, 18] }), interactive: false, keyboard: false }).addTo(layer);
       places.forEach((p, i) => {
-        const icon = L.divIcon({ className: '', html: `<div class="pin${p.fit === 'match' ? '' : ' pin-soft'}"><span>${i + 1}</span></div>`, iconSize: [28, 28], iconAnchor: [14, 32] });
+        const icon = L.divIcon({ className: '', html: `<div class="pin ${p.fit === 'match' ? `tone-${tone}` : 'pin-soft'}"><span>${i + 1}</span></div>`, iconSize: [32, 32], iconAnchor: [16, 38] });
         const m = L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name }).addTo(layer).on('click', () => pick.current(p.id));
         pins.current.set(p.id, m);
       });
@@ -38,7 +39,7 @@ export function PlaceMap({ from, places, active, onPick, label }: { from: Point;
       map.fitBounds(L.latLngBounds([[from.lat, from.lng], ...near.map((p) => [p.lat, p.lng] as [number, number])]), { padding: [36, 36], maxZoom: 16 });
     })();
     return () => { gone = true; };
-  }, [from, places]);
+  }, [from, places, tone]);
 
   useEffect(() => () => { live.current?.map.remove(); live.current = null; }, []);
 
@@ -51,5 +52,5 @@ export function PlaceMap({ from, places, active, onPick, label }: { from: Point;
     if (m && live.current && !live.current.map.getBounds().contains(m.getLatLng())) live.current.map.panTo(m.getLatLng());
   }, [active]);
 
-  return <div ref={box} role="region" aria-label={label} className="isolate h-64 w-full rounded-lg border border-line bg-sunken lg:h-[30rem]" />;
+  return <div ref={box} role="region" aria-label={label} className="isolate h-64 w-full overflow-hidden rounded-[18px] border-2 border-line bg-sunken lg:h-[30rem]" />;
 }

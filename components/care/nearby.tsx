@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { SPECIALTY_IDS } from '@/lib/care/specialties';
+import { toneOf } from '@/lib/care/body';
 import { useLang } from '@/lib/lang';
 import { describe, SERVICES_IN, type PlaceType } from '@/lib/places/types';
 import type { Where } from './api';
@@ -22,8 +23,8 @@ export function Nearby({ initial }: { initial: PlaceType }) {
       <legend className="label text-base">{title}</legend>
       <div className="flex flex-wrap gap-2">
         {ids.map((id) => (
-          <label key={id} className="chip inline-flex cursor-pointer items-center">
-            <input type="radio" name="type" value={id} checked={type === id} onChange={() => choose(id)} className="sr-only" />{pick(describe(id, country))}
+          <label key={id} className={`chip tone-${toneOf(id)} inline-flex cursor-pointer items-center`}>
+            <input type="radio" name="type" value={id} checked={type === id} onChange={() => choose(id)} className="sr-only" /><span className="dot" aria-hidden />{pick(describe(id, country))}
           </label>
         ))}
       </div>
@@ -31,7 +32,7 @@ export function Nearby({ initial }: { initial: PlaceType }) {
   );
   return (
     <div className="space-y-8">
-      <div className="max-w-2xl space-y-2">
+      <div className="band tone-parrot space-y-2">
         <h1 className="text-3xl font-bold sm:text-4xl">{t('Find care near you', 'अपने पास इलाज ढूँढें')}</h1>
         <p className="text-lg text-muted">{t('Pick what you need, then share where you are.', 'क्या चाहिए चुनें, फिर बताएँ आप कहाँ हैं।')}</p>
       </div>
