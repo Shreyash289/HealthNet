@@ -25,6 +25,16 @@ describe('Gemini can add to the rules but not weaken them', () => {
     expect(combine(triage('fever', 'child'), say({})).doctors.map((d) => d.id)).toEqual(['paeds']);
     expect(combine(triage('back pain', 'pregnant'), say({ doctors: [{ type: 'ortho', because: phrase }] })).doctors.map((d) => d.id)).toEqual(['gynae', 'ortho']);
   });
+  it('only shows Hindi written in Devanagari', () => {
+    const because = [{ en: 'neck pain', hi: 'gardan me dard' }, { en: 'sweating', hi: 'کمزور اور پسینہ' }, { en: 'ear pain', hi: 'कान में दर्द, 2 दिन से' }];
+    expect(combine(triage('ear pain'), say({ doctors: [{ type: 'ent', because }] })).doctors[0]!.because).toEqual([because[2]]);
+  });
+  it('shows what the rules found when no phrase can be shown', () => {
+    const rules = triage('toothache');
+    const r = combine(rules, say({ doctors: [{ type: 'dental', because: [{ en: 'toothache', hi: 'daant dard' }] }] }));
+    expect(r.doctors[0]!.because).toEqual(rules.doctors[0]!.because);
+    expect(r.doctors[0]!.because.length).toBeGreaterThan(0);
+  });
   it('keeps the rules when Gemini says it is not about health', () => {
     const rules = triage('toothache');
     expect(combine(rules, say({ about_health: false })).doctors).toEqual(rules.doctors);
