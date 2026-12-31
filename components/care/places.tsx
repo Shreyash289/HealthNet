@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { COUNTRIES, sameJobIn, type Country } from '@/lib/country';
+import { toneOf, type Tone } from '@/lib/care/body';
 import { useLang } from '@/lib/lang';
 import { directionsUrl, mapsSearchUrl, showDistance, showHours, showRadius, shareUrl } from '@/lib/places/maps';
 import { describe, isService, type Area, type NearbyResult, type Place, type PlaceType } from '@/lib/places/types';
@@ -14,7 +15,7 @@ import { PlaceMap } from './place-map';
 type State = { step: 'ask' } | { step: 'locating' } | { step: 'loading' } | { step: 'done'; result: NearbyResult } | { step: 'failed'; why: Problem | 'denied' | 'no_fix' };
 
 /** Asks where the person is, then lists and maps matching places. `where` is kept by the parent so switching doctor type does not ask again. */
-export function Places({ type, where, setWhere }: { type: PlaceType; where: Where | null; setWhere: (w: Where) => void }) {
+export function Places({ type, tone = toneOf(type), where, setWhere }: { type: PlaceType; tone?: Tone; where: Where | null; setWhere: (w: Where) => void }) {
   const { t, lang, country, local } = useLang();
   const path = usePathname();
   const other: Country = country === 'us' ? 'in' : 'us';
@@ -80,7 +81,7 @@ export function Places({ type, where, setWhere }: { type: PlaceType; where: Wher
     return (
       <li key={p.id} id={`place-${p.id}`} onMouseEnter={() => setActive(p.id)} onFocus={() => setActive(p.id)}
         className={`relative flex gap-3 p-4 ${active === p.id ? 'bg-accent-soft' : ''}`}>
-        <span aria-hidden className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white ${p.fit === 'match' ? 'bg-[#0b3f80]' : 'bg-[#5b6b82]'}`}>{n}</span>
+        <span aria-hidden className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full font-bold ${p.fit === 'match' ? `tone-${tone} bg-tone text-tone-ink` : 'bg-[#6b6a55] text-white'}`}>{n}</span>
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-start justify-between gap-3">
             {/* The whole card opens directions. The buttons below sit above this link. */}
@@ -162,7 +163,7 @@ export function Places({ type, where, setWhere }: { type: PlaceType; where: Wher
           {places.length > 0 && (
             <div className="grid gap-4 lg:grid-cols-[1fr_26rem]">
               <div className="lg:order-2"><div className="lg:sticky lg:top-4">
-                <PlaceMap from={state.result.area} places={places} active={active} onPick={pickOnMap} label={t('Map of the places listed', 'सूची की जगहों का मैप')} />
+                <PlaceMap from={state.result.area} places={places} tone={tone} active={active} onPick={pickOnMap} label={t('Map of the places listed', 'सूची की जगहों का मैप')} />
               </div></div>
               <div className="space-y-4">
                 {matches.length > 0 && <ol className="panel divide-y divide-line overflow-hidden">{matches.map(card)}</ol>}

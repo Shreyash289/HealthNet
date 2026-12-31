@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'How it works' };
 export default function Page() {
   return (
     <div className="max-w-3xl space-y-10" lang="en-IN">
-      <div className="space-y-3">
+      <div className="band space-y-3">
         <h1 className="text-3xl font-bold sm:text-4xl">How HealthNet works</h1>
         <p className="text-lg text-muted">It matches your words to a type of doctor, then looks that type up on an open map. Here is what it can get wrong.</p>
       </div>

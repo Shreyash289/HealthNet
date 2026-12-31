@@ -1,21 +1,24 @@
 @import 'tailwindcss';
 
-/* Colours come from the enamel department boards in Indian hospitals: white bilingual lettering on deep blue. */
+/*
+ * Marigold, leaf, guava and mango from an Indian flower market, with the green of a chemist's sign for buttons.
+ * There is no blue or violet anywhere. Everything you can press stands up from the page and goes down when pressed.
+ */
 :root {
   color-scheme: light dark;
-  --bg: #f3f6fa; --surface: #ffffff; --sunken: #e8eef5; --ink: #0f1a2b; --muted: #4c5c74; --line: #cfd9e6;
-  --accent: #0b4a94; --accent-ink: #ffffff; --accent-soft: #dde9f8;
-  --sign: #0b3f80; --sign-edge: #ffffff; --sign-ink: #ffffff; --sign-quiet: #c9dcf5;
-  --good: #17703f; --warn: #8a5300; --bad: #b3261e; --idle: #56606f;
-  --good-soft: #dff3e7; --warn-soft: #fcefd8; --bad-soft: #fbe3e1; --idle-soft: #e5eaf0;
+  --bg: #f7faf1; --surface: #ffffff; --sunken: #e9f0dc; --ink: #15251a; --muted: #4b5c4e; --line: #cddabd;
+  --accent: #0d6b3b; --accent-ink: #ffffff; --accent-soft: #dcf0d3; --accent-edge: #063f21;
+  --hero: #ffc530; --hero-ink: #1c2410; --hero-muted: #4a3d0c; --stage-top: #fff3c9; --stage-low: #ffdf82;
+  --good: #17703f; --warn: #8a4b00; --bad: #b3261e; --idle: #566052;
+  --good-soft: #dff3e2; --warn-soft: #fdeccd; --bad-soft: #fce2dc; --idle-soft: #e6ebdf;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b111b; --surface: #131c2a; --sunken: #1a2536; --ink: #e6edf7; --muted: #9caec7; --line: #293850;
-    --accent: #8dbbf7; --accent-ink: #06203f; --accent-soft: #172c4a;
-    --sign: #10458b; --sign-edge: #b9d2f2; --sign-ink: #ffffff; --sign-quiet: #c9dcf5;
-    --good: #6ad49b; --warn: #f1b75f; --bad: #ff938a; --idle: #a9b4c4;
-    --good-soft: #14332280; --warn-soft: #3a2a1080; --bad-soft: #42191780; --idle-soft: #202b3a;
+    --bg: #0d1710; --surface: #16231a; --sunken: #1e2e23; --ink: #eef5e6; --muted: #a9bba9; --line: #34493a;
+    --accent: #ffc94a; --accent-ink: #231a00; --accent-soft: #37300f; --accent-edge: #a87600;
+    --hero: #17402a; --hero-ink: #f4f8e8; --hero-muted: #c5d9bd; --stage-top: #2c6a47; --stage-low: #1c4c32;
+    --good: #7bdc9a; --warn: #f7bd62; --bad: #ff9a86; --idle: #b3c0ad;
+    --good-soft: #173a25; --warn-soft: #3d2c0e; --bad-soft: #451b14; --idle-soft: #26342a;
   }
 }
 @theme inline {
@@ -24,49 +27,108 @@
   --color-accent-soft: var(--accent-soft); --color-good: var(--good); --color-warn: var(--warn); --color-bad: var(--bad);
   --color-idle: var(--idle); --color-good-soft: var(--good-soft); --color-warn-soft: var(--warn-soft);
   --color-bad-soft: var(--bad-soft); --color-idle-soft: var(--idle-soft);
-  --color-sign: var(--sign); --color-sign-ink: var(--sign-ink); --color-sign-quiet: var(--sign-quiet);
+  --color-hero: var(--hero); --color-hero-ink: var(--hero-ink); --color-hero-muted: var(--hero-muted);
+  --color-tone: var(--tone); --color-tone-ink: var(--tone-ink); --color-tone-quiet: var(--tone-quiet);
   /* Anek draws Latin and Devanagari as one family, so mixed lines sit evenly. */
   --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Nirmala UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
+
+/* One colour for a part of the body, its doctor and its pins on the map. Each pair of ink and colour is readable. */
+.tone-leaf { --tone: #0f7040; --tone-ink: #fff; --tone-quiet: #d3f0dc; --tone-edge: #084526; }
+.tone-marigold { --tone: #ffc530; --tone-ink: #2a1d00; --tone-quiet: #4d3900; --tone-edge: #c28700; }
+.tone-tangerine { --tone: #ff8427; --tone-ink: #2b1100; --tone-quiet: #4a1f00; --tone-edge: #bd4d00; }
+.tone-guava { --tone: #cc2b56; --tone-ink: #fff; --tone-quiet: #fff0f3; --tone-edge: #861634; }
+.tone-parrot { --tone: #a9d334; --tone-ink: #1a2606; --tone-quiet: #33470c; --tone-edge: #6c8f13; }
+.tone-jade { --tone: #22b07f; --tone-ink: #03211a; --tone-quiet: #063a28; --tone-edge: #0d6d4c; }
+.tone-cinnamon { --tone: #94461c; --tone-ink: #fff; --tone-quiet: #ffe9da; --tone-edge: #5a270b; }
+
 @layer base {
+  html { background: var(--bg); }
   body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
-  h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
-  :lang(hi) :is(h1, h2, h3) { line-height: 1.35; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.15; }
+  h1 { font-weight: 800; letter-spacing: -0.015em; }
+  :lang(hi) :is(h1, h2, h3) { line-height: 1.35; letter-spacing: 0; }
   a:not([class]) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: #ffc530; color: #1c2410; }
   button { cursor: pointer; }
-  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  button:disabled { cursor: not-allowed; }
 }
 @layer components {
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-  .field { width: 100%; min-height: 48px; padding: 0.55rem 0.8rem; background: var(--surface); border: 1px solid color-mix(in srgb, var(--muted) 70%, transparent); border-radius: 6px; color: var(--ink); }
-  .field::placeholder { color: var(--muted); opacity: 0.85; }
-  .label { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; font-weight: 600; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 46px; padding: 0.5rem 1.1rem; border-radius: 6px; font-weight: 600; background: var(--accent); color: var(--accent-ink); }
-  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
-  .btn-quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .panel { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 5px 0 var(--line); }
+  .field { width: 100%; min-height: 50px; padding: 0.6rem 0.9rem; background: var(--surface); border: 2px solid color-mix(in srgb, var(--muted) 62%, var(--surface)); border-radius: 12px; color: var(--ink); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--ink) 7%, transparent); }
+  .field:focus-visible { outline-offset: 0; border-color: var(--accent); }
+  .field::placeholder { color: var(--muted); opacity: 0.9; }
+  .label { display: block; margin-bottom: 0.35rem; font-size: 0.98rem; font-weight: 700; }
+
+  /* Keys: a solid lower edge, and they travel down by its height. */
+  .btn, .chip, .key { --h: 5px; position: relative; transition: transform 110ms, box-shadow 110ms, background-color 160ms; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 46px; padding: 0.5rem 1.2rem; border-radius: 14px; font-weight: 700; background: var(--accent); color: var(--accent-ink); box-shadow: 0 var(--h) 0 var(--edge, var(--accent-edge)); margin-bottom: var(--h); }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, #fff); }
+  .btn-quiet, .btn-quiet:hover:not(:disabled) { background: var(--surface); color: var(--accent); --edge: var(--line); border: 2px solid var(--line); }
   .btn-quiet:hover:not(:disabled) { background: var(--accent-soft); }
-  .btn-alarm { background: #b3261e; color: #fff; }
-  .btn-alarm:hover:not(:disabled) { background: #98201a; }
-  /* An enamel plate: flat colour with a thin white line just inside the edge. */
-  .sign { background: var(--sign); color: var(--sign-ink); border-radius: 8px; box-shadow: inset 0 0 0 4px var(--sign), inset 0 0 0 6px var(--sign-edge); padding: 1.35rem 1.5rem; }
-  .chip { min-height: 40px; padding: 0.3rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.98rem; }
-  .chip:hover { border-color: var(--accent); }
-  .chip[aria-pressed='true'], .chip[aria-current='page'], .chip:has(:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btn-alarm, .btn-alarm:hover:not(:disabled) { background: #c0211a; color: #fff; --edge: #74100b; }
+  .chip { --h: 3px; min-height: 42px; padding: 0.35rem 0.95rem; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 500; box-shadow: 0 var(--h) 0 var(--line); margin-bottom: var(--h); }
+  .chip:hover { background: var(--accent-soft); }
+  .chip[aria-pressed='true'], .chip[aria-current='page'], .chip:has(:checked) { border-color: var(--accent-edge); background: var(--accent); color: var(--accent-ink); font-weight: 700; box-shadow: 0 1px 0 var(--accent-edge); transform: translateY(2px); }
+  .chip[class*='tone-'][aria-pressed='true'], .chip[class*='tone-']:has(:checked) { background: var(--tone); color: var(--tone-ink); border-color: var(--tone-edge); box-shadow: 0 1px 0 var(--tone-edge); }
+  .chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .chip-small { min-height: 38px; padding: 0.2rem 0.8rem; }
+  .chip .dot { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.5em; border-radius: 50%; background: var(--tone); box-shadow: inset 0 -2px 0 var(--tone-edge); vertical-align: -0.04em; }
+  .chip:is([aria-pressed='true'], :has(:checked)) .dot { background: var(--tone-ink); box-shadow: none; }
+  .key { background: var(--tone); color: var(--tone-ink); border-radius: 18px; box-shadow: 0 var(--h) 0 var(--tone-edge); margin-bottom: var(--h); }
+  .key-alarm { --tone: #c0211a; --tone-ink: #fff; --tone-quiet: #ffe9e4; --tone-edge: #74100b; }
+  .btn:active:not(:disabled), .chip:active, .key:active { transform: translateY(var(--h)); box-shadow: 0 0 0 transparent; }
+  .btn:disabled { background: var(--sunken); color: var(--muted); --edge: var(--line); }
+
+  /* Page titles stand on a full-width strip of colour. */
+  .band { margin-top: -1.75rem !important; padding-block: 1.5rem 2rem; background: var(--hero); color: var(--hero-ink); box-shadow: 0 0 0 100vmax var(--hero); clip-path: inset(0 -100vmax); }
+  .band .text-muted:not(.panel *) { color: var(--hero-muted) !important; }
+  .band :focus-visible { outline-color: var(--hero-ink); }
+  @media (min-width: 40rem) { .band { margin-top: -2.5rem !important; padding-block: 2rem 2.5rem; } }
+  .band[class*='tone-'] { --hero: var(--tone); --hero-ink: var(--tone-ink); --hero-muted: var(--tone-quiet); }
+
+  @media (prefers-color-scheme: dark) { .band[class*='tone-'] { --hero: color-mix(in srgb, var(--tone) 30%, #0d1710); --hero-ink: #f4f8e8; --hero-muted: #d6e0cb; } }
+
+  .stage { position: relative; height: 25rem; border-radius: 28px; background: radial-gradient(circle at 50% 38%, var(--stage-top), var(--stage-low) 78%); box-shadow: 0 7px 0 color-mix(in srgb, var(--hero) 62%, #5a2c00); overflow: hidden; }
+  @media (min-width: 40rem) { .stage { height: 32rem; } }
+  @media (min-width: 64rem) { .stage { height: min(43rem, calc(100vh - 2.5rem)); min-height: 34rem; } }
+  .stage-label { position: absolute; left: 0; top: 0; padding: 0.2rem 0.8rem; border-radius: 999px; background: var(--tone); color: var(--tone-ink); font-weight: 700; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 140ms; box-shadow: 0 3px 0 var(--tone-edge); }
+
+  .porthole { display: inline-block; flex: none; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fffaf0, #ffe9b0); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tone-edge) 60%, transparent); }
+  .porthole > * { display: block; width: 100%; height: 100%; }
+
+  .tilt-room { perspective: 900px; }
+  .tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 160ms ease-out; }
+  /* The layers only separate while the card is leaning, so text stays sharp at rest. */
+  .tilt > * { transition: transform 160ms ease-out; }
+  .tilt:hover > * { transform: translateZ(22px); }
+  .tilt:hover > .porthole { transform: translateZ(56px); }
+  .tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 160ms; background: radial-gradient(circle at var(--sx, 50%) var(--sy, 0%), #ffffff59, transparent 55%); }
+  .tilt:hover::after { opacity: 1; }
+  .sign { position: relative; background: var(--tone); color: var(--tone-ink); border-radius: 24px; padding: 1.4rem 1.5rem; box-shadow: 0 9px 0 var(--tone-edge); }
 }
-.pin { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50% 50% 50% 2px; rotate: -45deg; background: #0b3f80; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px #0006; font: 700 13px/1 'Anek Latin Variable', sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .stand-up { animation: stand-up 520ms cubic-bezier(0.2, 1.2, 0.35, 1) backwards; transform-origin: 50% 100%; }
+  .stand-up + .stand-up { animation-delay: 110ms; }
+}
+@keyframes stand-up { from { opacity: 0; transform: perspective(900px) rotateX(-62deg) translateY(24px); } }
+
+.pin { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50% 50% 50% 3px; rotate: -45deg; background: var(--tone, #0f7040); color: var(--tone-ink, #fff); border: 2px solid #fff; box-shadow: -2px 2px 0 1px var(--tone-edge, #084526), -4px 5px 6px #0005; font: 800 14px/1 'Anek Latin Variable', sans-serif; transition: scale 140ms; }
 .pin > span { rotate: 45deg; }
-.pin-soft { background: #5b6b82; }
-.pin-on { background: #b3261e; scale: 1.2; }
-.you { width: 16px; height: 16px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px #1a73e855, 0 1px 4px #0006; }
+.pin-soft { background: #6b6a55; color: #fff; box-shadow: -2px 2px 0 1px #3d3c2e, -4px 5px 6px #0005; }
+.pin-on { scale: 1.35; }
+.you { width: 18px; height: 18px; border-radius: 50%; background: #15251a; border: 4px solid #fff; box-shadow: 0 0 0 4px #ffc530cc, 0 2px 6px #0007; }
 .leaflet-container { font: inherit !important; }
-.leaflet-container a { color: #0b4a94; }
-@media (prefers-color-scheme: dark) { .leaflet-tile-pane { filter: brightness(0.75) contrast(1.05) saturate(0.8); } }
+.leaflet-container .leaflet-control-attribution a { color: #0d6b3b; }
+.leaflet-container .leaflet-bar a { color: #15251a; }
+/* The map's own water and motorway colours are pulled towards the palette. */
+.leaflet-tile-pane { filter: sepia(0.35) saturate(1.15) hue-rotate(-8deg); }
+@media (prefers-color-scheme: dark) { .leaflet-tile-pane { filter: sepia(0.4) brightness(0.72) contrast(1.05) hue-rotate(-8deg); } }
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
-  .panel { break-inside: avoid; }
+  .panel { break-inside: avoid; box-shadow: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .tilt { transform: none; } }

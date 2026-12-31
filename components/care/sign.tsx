@@ -1,22 +1,26 @@
 'use client';
+import { LOOKS, type Tone } from '@/lib/care/body';
 import { specialty, type SpecialtyId } from '@/lib/care/specialties';
 import type { Phrase } from '@/lib/care/triage';
 import { useLang } from '@/lib/lang';
+import { BodyShot } from '../body/shot';
+import { Tilt } from '../tilt';
 
-/** Hospital boards in India carry both languages, so this does too, whichever one the page is in. */
-export function Sign({ id, because, lead }: { id: SpecialtyId; because: Phrase[]; lead?: string }) {
+/** One doctor type, in the language of the page. */
+export function Sign({ id, because, lead, tone }: { id: SpecialtyId; because: Phrase[]; lead?: string; tone: Tone }) {
   const { country, lang, t, pick } = useLang();
   const s = specialty(id, country);
-  const other = lang === 'hi' ? 'en' : 'hi';
   return (
-    <article className="sign flex flex-col gap-3">
-      {lead && <p className="font-medium text-sign-quiet">{lead}</p>}
-      <div>
-        <h3 className="text-[1.75rem] font-bold leading-tight">{s[lang]}</h3>
-        {country === 'in' && <p lang={other === 'hi' ? 'hi' : 'en-IN'} className="mt-1 text-xl text-sign-quiet">{s[other]}</p>}
-      </div>
-      <p>{lang === 'hi' ? s.aboutHi : s.aboutEn}</p>
-      {because.length > 0 && <p className="mt-auto border-t border-white/30 pt-3 text-sign-quiet">{t('You mentioned', 'आपने बताया')}: <span className="font-semibold text-sign-ink">{because.map(pick).join(', ')}</span></p>}
+    <article className={`stand-up tone-${tone} pb-2.5`}>
+      <Tilt className="sign grid h-full grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3">
+        <div>
+          {lead && <p className="mb-1 font-semibold text-tone-quiet">{lead}</p>}
+          <h3 className="text-[1.85rem] font-extrabold leading-tight">{s[lang]}</h3>
+        </div>
+        <BodyShot shot={LOOKS[id].shot} className="size-24 sm:size-28" />
+        <p className="col-span-2">{lang === 'hi' ? s.aboutHi : s.aboutEn}</p>
+        {because.length > 0 && <p className="col-span-2 border-t-2 border-current/25 pt-3 text-tone-quiet">{t('You mentioned', 'आपने बताया')}: <span className="font-bold text-tone-ink">{because.map(pick).join(', ')}</span></p>}
+      </Tilt>
     </article>
   );
 }

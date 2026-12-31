@@ -19,7 +19,7 @@ const WEIGHT_LABELS = { name: 'Name', npi: 'NPI is active', phone: 'Phone', addr
 export default function Page() {
   return (
     <div className="max-w-3xl space-y-10">
-      <div className="space-y-3">
+      <div className="band space-y-3">
         <h1 className="text-3xl font-bold sm:text-4xl">How HealthNet works</h1>
         <p className="text-lg text-muted">The first part suggests a type of doctor and finds one near you. The second part checks a provider against federal records.</p>
       </div>

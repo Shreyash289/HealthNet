@@ -8,7 +8,7 @@ const TABS = [['/us/check', 'Check one provider'], ['/us/find', 'Search the regi
 export function RecordTabs() {
   const path = usePathname();
   return (
-    <div className="no-print flex flex-wrap items-center justify-between gap-3">
+    <div className="band tone-tangerine no-print flex flex-wrap items-center justify-between gap-3">
       <nav aria-label="Provider records" className="flex flex-wrap gap-2">
         {TABS.map(([href, label]) => <Link key={href} href={href} className="chip inline-flex items-center" aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
       </nav>

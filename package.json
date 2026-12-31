@@ -1,6 +1,6 @@
 {
   "name": "healthnet",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Suggests which type of doctor to see, finds one nearby in India or the US with directions, and checks doctors against public registers.",
@@ -28,6 +28,7 @@
     "papaparse": "^5.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.188.0",
     "undici": "^7.30.5",
     "zod": "^4.6.7"
   },
@@ -38,6 +39,7 @@
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",

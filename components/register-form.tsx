@@ -109,7 +109,7 @@ export function RegisterForm() {
 
   return (
     <div className="space-y-8">
-      <div className="max-w-2xl space-y-2">
+      <div className="band tone-tangerine space-y-2">
         <h1 className="text-3xl font-bold sm:text-4xl">{t('Is this doctor registered?', 'क्या यह डॉक्टर रजिस्टर्ड है?')}</h1>
         <p className="text-lg text-muted">{t('Check a name and number against the Indian Medical Register, kept by the National Medical Commission. The number is usually on the prescription or the clinic board.',
           'नाम और नंबर को इंडियन मेडिकल रजिस्टर से मिलाएँ, जिसे नेशनल मेडिकल कमीशन रखता है। नंबर अक्सर पर्चे या क्लिनिक के बोर्ड पर लिखा होता है।')}</p>

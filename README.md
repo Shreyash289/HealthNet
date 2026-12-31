@@ -1,6 +1,6 @@
 # HealthNet
 
-Tell HealthNet what is wrong, in English, Hindi or Hinglish. It suggests which type of doctor to see, finds one near you, and opens directions. It works for India and the United States, with a switch at the top of every page.
+Tap where it hurts on a 3D body, or write it in English, Hindi or Hinglish. HealthNet suggests which type of doctor to see, finds one near you, and opens directions. It works for India and the United States, with a switch at the top of every page.
 
 **Live:** https://health-net-pink.vercel.app
 
@@ -51,6 +51,7 @@ The records are real, but the errors in them were generated, so real directories
 2. **The location becomes a search.** Places come from OpenStreetMap: clinics that match the doctor type first, nearest first, then general hospitals that may have the department.
 3. **The chosen place opens in Google Maps** with directions.
 
+- **The 3D body does a job.** Tapping a part offers common symptoms for it, and typing lights up the parts you mention. Each part shares one colour with its doctor and the pins on the map. It is described once in [`components/body/parts.ts`](components/body/parts.ts), which draws both the 3D figure and a flat one for phones without 3D. A row of buttons does the same for keyboards and screen readers.
 - **Danger signs cannot be overruled.** The rules are in [`lib/care/lexicon.ts`](lib/care/lexicon.ts). Gemini can raise the urgency but never lower it.
 - **It understands "no".** "Seene mein dard nahi hai" does not count as chest pain. See [`lib/care/match.ts`](lib/care/match.ts).
 - **Private by default.** Symptoms stay in the browser unless Gemini is switched on, and the page says which. The map service gets a location rounded to about 1 km.
@@ -58,7 +59,7 @@ The records are real, but the errors in them were generated, so real directories
 - **The register is handled with care.** Birth dates, parents' names and home addresses are dropped on arrival. The register has gaps, so "not found" is never treated as proof of anything.
 - **US provider checks are fixed rules** over public records, in [`lib/verify.ts`](lib/verify.ts). Only an NPI match counts as excluded; a name match is shown as possible.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Leaflet and Vitest. No database and no accounts.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Three.js, Leaflet and Vitest. No database and no accounts.
 
 ## Run it
 

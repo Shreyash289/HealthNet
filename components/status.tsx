@@ -22,7 +22,7 @@ function Icon({ tone }: { tone: Tone }) {
 }
 
 export function Tag({ tone, label }: { tone: Tone; label: string }) {
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-0.5 text-sm font-semibold ${TONES[tone]}`}><Icon tone={tone} />{label}</span>;
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-semibold ${TONES[tone]}`}><Icon tone={tone} />{label}</span>;
 }
 export const VerdictTag = ({ verdict }: { verdict: Verdict }) => <Tag tone={VERDICT_TONES[verdict]} label={VERDICT_LABELS[verdict]} />;
 export const CheckTag = ({ status, label }: { status: CheckStatus; label?: string }) => <Tag {...CHECKS[status]} {...(label && { label })} />;

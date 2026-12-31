@@ -22,6 +22,8 @@ const IN_LINES: Line[] = [
   { n: '14555', tel: '14555', en: 'Ayushman Bharat (PM-JAY)', hi: 'आयुष्मान भारत (PM-JAY)', moreEn: 'Questions about the card and which hospitals accept it.', moreHi: 'कार्ड और उसे मानने वाले अस्पतालों की जानकारी।' },
 ];
 
+const KEYS = ['leaf', 'marigold', 'tangerine', 'parrot', 'jade'] as const;
+
 export function HelpView() {
   const { t, local, country } = useLang();
   const lines = country === 'us' ? US_LINES : IN_LINES;
@@ -34,7 +36,7 @@ export function HelpView() {
   );
   return (
     <div className="space-y-10">
-      <div className="max-w-2xl space-y-2">
+      <div className="band tone-jade space-y-2">
         <h1 className="text-3xl font-bold sm:text-4xl">{t('Numbers to call, and ways to pay less', 'ज़रूरी नंबर, और इलाज का खर्च कम करने के तरीके')}</h1>
         <p className="text-lg text-muted">{t(local('Government helplines and schemes, with links to the official sites.', 'National helplines and public services, with links to the official sites.'), 'सरकारी हेल्पलाइन और योजनाएँ, सरकारी साइटों के लिंक के साथ।')}</p>
         <div className="flex items-center gap-3 pt-2"><span className="font-semibold">{t('Show help for', 'किस देश की जानकारी')}</span><CountryChoice label={t('Country', 'देश')} /></div>
@@ -42,12 +44,13 @@ export function HelpView() {
 
       <section className="space-y-3">
         <h2 className="sr-only">{t('Helplines', 'हेल्पलाइन')}</h2>
-        <ul className="panel divide-y divide-line overflow-hidden">
-          {lines.map((l) => (
-            <li key={l.tel}>
-              <a href={`tel:${l.tel}`} className="grid gap-x-6 gap-y-0.5 p-4 hover:bg-accent-soft sm:grid-cols-[13rem_1fr]">
-                <span className={`whitespace-nowrap text-2xl font-bold tabular-nums ${l === lines[0] ? 'text-bad' : 'text-accent'}`}>{l.n}</span>
-                <span><span className="block text-lg font-semibold">{t(l.en, l.hi)}</span><span className="text-muted">{t(l.moreEn, l.moreHi)}</span></span>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {lines.map((l, i) => (
+            <li key={l.tel} className="grid">
+              <a href={`tel:${l.tel}`} className={`key ${i === 0 ? 'key-alarm' : `tone-${KEYS[(i - 1) % KEYS.length]}`} flex flex-col gap-0.5 p-4`}>
+                <span className="whitespace-nowrap text-[2rem] font-extrabold leading-tight tabular-nums">{l.n}</span>
+                <span className="text-lg font-bold leading-tight">{t(l.en, l.hi)}</span>
+                <span className="mt-1 text-tone-quiet">{t(l.moreEn, l.moreHi)}</span>
               </a>
             </li>
           ))}
