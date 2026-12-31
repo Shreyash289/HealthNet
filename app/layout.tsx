@@ -1,27 +1,28 @@
-import '@fontsource-variable/public-sans';
+import '@fontsource-variable/anek-latin';
+import '@fontsource-variable/anek-devanagari';
 import '@fontsource/ibm-plex-mono/400.css';
 import './globals.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Footer } from '@/components/footer';
 import { Nav } from '@/components/nav';
 
+const description = 'Describe a health problem in English, Hindi or Hinglish. HealthNet suggests which type of doctor to see, finds one near you in India or the US, and opens directions.';
+
 export const metadata: Metadata = {
-  title: { default: 'HealthNet: check a healthcare provider', template: '%s | HealthNet' },
-  description: 'Compare a US healthcare provider’s details with the national NPI registry and the federal exclusion list, and find out-of-date directory listings.',
+  metadataBase: new URL('https://health-net-pink.vercel.app'),
+  title: { default: 'HealthNet: which doctor should I see?', template: '%s | HealthNet' },
+  description,
+  openGraph: { title: 'HealthNet: which doctor should I see?', description, locale: 'en_IN', type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className="flex min-h-screen flex-col">
         <Nav />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">{children}</main>
-        <footer className="no-print border-t border-line">
-          <div className="mx-auto max-w-5xl space-y-1 px-4 py-6 text-sm text-muted">
-            <p>Uses public US federal records. HealthNet is a student project, not a government service, and does not give medical or legal advice.</p>
-            <p>In a mental health crisis in the US, call or text <a href="tel:988">988</a>. <a href="https://github.com/Shreyash289/HealthNet">Source code</a></p>
-          </div>
-        </footer>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-7 sm:py-10">{children}</main>
+        <Footer />
       </body>
     </html>
   );

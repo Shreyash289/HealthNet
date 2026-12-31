@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CallsView } from '@/components/calls-view';
+import { CallsView } from '@/components/us/calls-view';
 
 export const metadata: Metadata = { title: 'Call list and letters' };
 

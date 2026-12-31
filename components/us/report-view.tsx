@@ -1,7 +1,7 @@
 'use client';
 import { useCallList } from '@/lib/calls';
 import type { Report } from '@/lib/types';
-import { CheckTag, VerdictTag } from './status';
+import { CheckTag, VerdictTag } from '../status';
 
 const Cell = ({ label, children }: { label: string; children?: React.ReactNode }) => (
   <div className={`min-w-0 ${children ? '' : 'hidden sm:block'}`}>

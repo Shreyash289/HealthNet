@@ -1,9 +1,9 @@
 {
   "name": "healthnet",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Checks US healthcare providers and directory listings against the federal NPI registry and the OIG exclusion list.",
+  "description": "Suggests which type of doctor to see, finds one nearby in India or the US with directions, and checks doctors against public registers.",
   "engines": {
     "node": ">=20.9"
   },
@@ -13,13 +13,18 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "accuracy": "node --import tsx scripts/triage-accuracy.ts",
     "benchmark": "node --import tsx scripts/benchmark.ts",
     "measure:excluded": "node --import tsx scripts/excluded-but-active.ts",
     "data:leie": "node --import tsx scripts/build-leie.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/anek-devanagari": "^6.0.0",
+    "@fontsource-variable/anek-latin": "^6.0.2",
     "@fontsource-variable/public-sans": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.2",
+    "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "papaparse": "^5.7.2",
     "react": "^19.3.1",
@@ -29,6 +34,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.8",
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19.3.4",

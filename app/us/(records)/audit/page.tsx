@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AuditView } from '@/components/audit-view';
+import { AuditView } from '@/components/us/audit-view';
 
 export const metadata: Metadata = { title: 'Audit a provider list' };
 
