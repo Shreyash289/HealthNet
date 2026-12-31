@@ -67,7 +67,7 @@ export function CallsView() {
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Your calls</h2>
         {list.entries.length === 0
-          ? <div className="panel p-6"><p>No providers yet. <Link href="/find" className="font-semibold text-accent underline">Find providers</Link> and add them to this list.</p></div>
+          ? <div className="panel p-6"><p>No providers yet. <Link href="/us/find" className="font-semibold text-accent underline">Find providers</Link> and add them to this list.</p></div>
           : <>
               <p>{called.length === 0 ? 'Log each call as you make it.' : `You have called ${called.length} of ${list.entries.length}. ${offered === 0 ? 'None' : offered} offered an appointment.`}</p>
               <ul className="panel divide-y divide-line">{list.entries.map((e) => <Entry key={e.npi} entry={e} list={list} />)}</ul>

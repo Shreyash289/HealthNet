@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { FindView } from '@/components/find-view';
+import { FindView } from '@/components/us/find-view';
 
 export const metadata: Metadata = { title: 'Find a provider' };
 

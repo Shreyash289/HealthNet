@@ -6,7 +6,7 @@ import { formatAddress } from '@/lib/address';
 import { useCallList } from '@/lib/calls';
 import { search } from '@/lib/client';
 import { formatPhone } from '@/lib/phone';
-import { Tag } from './status';
+import { Tag } from '../status';
 
 const SPECIALTIES = ['Psychiatry', 'Psychologist', 'Clinical Social Worker', 'Counselor', 'Family Medicine', 'Internal Medicine', 'Pediatrics', 'Obstetrics & Gynecology', 'Dentist', 'Dermatology', 'Cardiovascular Disease', 'Physical Therapist', 'Nurse Practitioner', 'Pharmacy', 'Optometrist'];
 const PAGE = 20;
@@ -79,7 +79,7 @@ export function FindView() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {r.locations[0]?.phone && <a className="btn btn-quiet" href={`tel:${r.locations[0].phone}`}>{formatPhone(r.locations[0].phone)}</a>}
-                      <Link className="btn btn-quiet" href={`/?${new URLSearchParams({ npi: r.npi, name: r.name })}`}>Check</Link>
+                      <Link className="btn btn-quiet" href={`/us/check?${new URLSearchParams({ npi: r.npi, name: r.name })}`}>Check</Link>
                       {calls.has(r.npi)
                         ? <span className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-good">On call list</span>
                         : <button className="btn btn-quiet" onClick={() => calls.add(r)}>Add to call list</button>}

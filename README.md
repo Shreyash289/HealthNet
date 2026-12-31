@@ -1,29 +1,41 @@
 # HealthNet
 
-HealthNet checks whether a US healthcare provider is who a listing says they are. It compares the listing with the national NPI registry and the federal exclusion list, and shows each place where they disagree.
+Tell HealthNet what is wrong, in English, Hindi or Hinglish. It suggests which type of doctor to see, finds one near you, and opens directions. It works for India and the United States, with a switch at the top of every page.
 
 **Live:** https://health-net-pink.vercel.app
 
 ## The problem
 
-**Directories are wrong.** Patients call provider after provider from their health plan's list and find dead numbers, or people who left years ago. In 2025 the HHS Office of Inspector General reported that [many Medicare Advantage and Medicaid plans list inactive behavioral health providers](https://oig.hhs.gov/reports/all/2025/many-medicare-advantage-and-medicaid-managed-care-plans-have-limited-behavioral-health-provider-networks-and-inactive-providers).
+**People don't know which doctor to see.** Is a numb hand a bone problem or a nerve problem? A wrong guess costs a day and a fee. HealthNet suggests one type of doctor, or two when the symptoms fit both, and says which to try first.
 
-**An active NPI does not mean a provider is in good standing.** I looked up a random 300 of the 9,116 providers on the federal exclusion list who have an NPI. **278 of them (93%, 95% CI 90–96%) were still active in the NPI registry.** A tool that only looks up the number would clear them. Run `npm run measure:excluded` to repeat this.
+**It is hard to tell who is qualified.** A 2016 WHO report found that [57.3% of people practising modern medicine in India had no medical qualification](https://scroll.in/latest/811961/scroll_in). It used 2001 census data, and the health ministry later disputed it. HealthNet looks a doctor up in the Indian Medical Register.
+
+**Directories go out of date.** In the US, HHS inspectors reported that [many health plans list inactive behavioral health providers](https://oig.hhs.gov/reports/all/2025/many-medicare-advantage-and-medicaid-managed-care-plans-have-limited-behavioral-health-provider-networks-and-inactive-providers). A listing can also look valid when it should not. Of 300 random providers on the federal exclusion list who have an NPI, **278 (93%, 95% CI 90–96%) were still active in the NPI registry**.
 
 ## What it does
 
-| Page | For | What you get |
+| Page | India | United States |
 | --- | --- | --- |
-| **Check** | Anyone with a name or NPI | A side-by-side comparison of the listing and the federal record |
-| **Find** | Patients | Active providers near a ZIP code, screened against the exclusion list, newest records first |
-| **Audit** | Clinics and plans | A whole CSV checked at once, with corrections to download. Run it again later to see what changed |
-| **Call list** | Patients who can't get an appointment | A dated call log, turned into a letter asking the plan for help or disputing a bill |
+| **Which doctor?** | Turns symptoms into one or two of 21 doctor types. Emergencies show 112, 108, Tele-MANAS or the AIIMS poison centre | The same, with 911, 988 and Poison Help |
+| **Near me** | Doctors, government hospitals, Jan Aushadhi stores, medical stores, blood banks and labs, by live location, area or PIN code | Doctors, urgent care, emergency rooms, pharmacies and labs, by live location, area or ZIP code |
+| **Check a doctor** | Name and number against the Indian Medical Register, with each degree explained | Provider details against the NPI registry and the federal exclusion list, one at a time or as a CSV |
+| **Help** | Helplines, Ayushman Bharat, Jan Aushadhi, eSanjeevani, OPD booking and blood stock | Helplines, low-cost clinics and insurance, plus a call log that becomes a letter to your plan |
 
-The call log and letters stay in the browser. They are never sent to the server.
+Choosing a place opens Google Maps with directions from where you are. The India pages are also in Hindi.
 
 ## How well it works
 
-Version 1 gave 60 points to any NPI that existed and never compared the name, so "Mickey Mouse" with a real doctor's NPI came out as **75% verified**. This version was tested on 360 real registry records that were not used while writing the rules:
+**Choosing the doctor.** Tested on 212 descriptions from a public dataset that were kept aside while the rules were written:
+
+| | Score |
+| --- | --- |
+| The first doctor type suggested is a sensible one | **82.1%** |
+| At least one of the types suggested is sensible | **92%** |
+| Always answering "general physician" | 58% |
+
+The dataset is in English and covers 22 conditions. Hindi and Hinglish are covered by a smaller hand-written set in [`tests/data/cases.ts`](tests/data/cases.ts). Which doctor suits which condition was decided for this project, and no doctor has reviewed it. Run `npm run accuracy` to repeat the test.
+
+**Checking a US provider.** Version 1 gave 60 points to any NPI that existed and never compared the name, so "Mickey Mouse" with a real doctor's NPI came out as **75% verified**. This version was tested on 360 real registry records that were not used while writing the rules:
 
 | 3,000 test listings | Version 1 | Now |
 | --- | --- | --- |
@@ -35,19 +47,18 @@ The records are real, but the errors in them were generated, so real directories
 
 ## How it works
 
-```
-listing ──► NPI check digit ──► NPI registry (live) ──┐
-        ──► exclusion list (monthly copy) ────────────┼──► judge() ──► result, score and evidence
-        ──► provider website (optional) ──────────────┘
-```
+1. **Written rules read the symptoms in the browser.** They pick one or two types of doctor and look for danger signs. If the site owner has switched Claude on, it reads the text too and can improve the choice.
+2. **The location becomes a search.** Places come from OpenStreetMap: clinics that match the doctor type first, nearest first, then general hospitals that may have the department.
+3. **The chosen place opens in Google Maps** with directions.
 
-- **Rules you can trace.** `judge()` in [`lib/verify.ts`](lib/verify.ts) is a pure function from evidence to result. There is no AI model.
-- **An outage is not a failure.** If a source is down, the check says "could not check" and leaves the score alone.
-- **Names are compared the way people write them:** nicknames, typos, "Last, First", former names, credentials and multi-word names such as "Al Banna" or "Maria Lizbeth". See [`lib/names.ts`](lib/names.ts).
-- **Exclusion matches are careful.** Only an NPI match counts as excluded. About nine in ten entries have no NPI, so a name match is shown as possible, never as fact.
-- **Website checks cannot reach private networks.** The address is checked at the moment of connection and after every redirect. See [`lib/net.ts`](lib/net.ts).
+- **Danger signs cannot be overruled.** The rules are in [`lib/care/lexicon.ts`](lib/care/lexicon.ts). Claude can raise the urgency but never lower it.
+- **It understands "no".** "Seene mein dard nahi hai" does not count as chest pain. See [`lib/care/match.ts`](lib/care/match.ts).
+- **Private by default.** Symptoms stay in the browser unless Claude is switched on, and the page says which. The map service gets a location rounded to about 1 km.
+- **An outage is never shown as an answer.** If the register or the map is down, the page says so instead of "not found". If the map service refuses the server, the browser asks it directly.
+- **The register is handled with care.** Birth dates, parents' names and home addresses are dropped on arrival. The register has gaps, so "not found" is never treated as proof of anything.
+- **US provider checks are fixed rules** over public records, in [`lib/verify.ts`](lib/verify.ts). Only an NPI match counts as excluded; a name match is shown as possible.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Vitest. No database, accounts or API keys.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Leaflet and Vitest. No database and no accounts.
 
 ## Run it
 
@@ -58,30 +69,37 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. No keys are needed. These settings are optional, in `.env.local`:
 
-If every check says the NPI registry did not respond, your network's DNS may not resolve `npiregistry.cms.hhs.gov`. Create a file named `.env.local` containing:
-
-```
-DNS_SERVERS=1.1.1.1
-```
+| Setting | What it does |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Lets Claude read the symptoms as well as the rules |
+| `HEALTHNET_MODEL` | Which Claude model to use. The default is `claude-opus-5-6`; `claude-haiku-5-5` costs less |
+| `APP_USER_AGENT` | How the app names itself to the map services. Set your own if you run a copy |
+| `DNS_SERVERS` | For example `1.1.1.1`, if your network cannot find `npiregistry.cms.hhs.gov` |
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks types |
-| `npm run benchmark` | Compares version 1 with the current rules |
-| `npm run data:leie` | Downloads the latest exclusion list |
+| `npm run accuracy` | Scores the doctor suggestions |
+| `npm run benchmark` | Compares version 1 of the US check with the current rules |
+| `npm run measure:excluded` | Counts excluded providers who are still active in the registry |
+| `npm run data:leie` | Downloads the latest US exclusion list |
 
 A GitHub Action refreshes the exclusion list on the 11th of each month.
 
 ## Limits
 
-- It cannot tell whether a provider takes your plan or new patients. Only a call can.
-- It does not check state licences or quality of care.
-- It covers the United States only.
+- It suggests who to see. It does not diagnose, and it is not medical or legal advice.
+- OpenStreetMap has no star ratings and few clinics in small towns, so every list links to Google Maps as well.
+- The Indian Medical Register covers modern medicine only, not dentists, AYUSH doctors or physiotherapists.
+- It cannot tell whether a US provider takes your plan or new patients. Only a call can.
 - Rate limits are counted per server instance, so they slow abuse but do not stop it.
-- It is not legal or medical advice.
+
+## Data
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Symptom test data from [gretelai/symptom_to_diagnosis](https://huggingface.co/datasets/gretelai/symptom_to_diagnosis), Apache 2.0.
 
 ## License
 

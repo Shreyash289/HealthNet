@@ -6,7 +6,7 @@ import { FIELDS, guessMapping, parseCsv, reportsToCsv, toInputs, type Field, typ
 import { VERDICT_LABELS } from '@/lib/labels';
 import { useLocalStore } from '@/lib/store';
 import type { ProviderInput, Report, Verdict } from '@/lib/types';
-import { VerdictTag } from './status';
+import { VerdictTag } from '../status';
 
 const MAX_ROWS = 500;
 const WORKERS = 4;
