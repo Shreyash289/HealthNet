@@ -55,7 +55,7 @@ describe('the request to Gemini', () => {
     });
   };
   const reply = (text: string, status = 'completed') => () => Response.json({
-    id: 'v1_1', object: 'interaction', model: 'gemini-helium', status,
+    id: 'v1_1', object: 'interaction', model: 'gemini-3.5-flash-lite', status,
     steps: [{ type: 'thought', signature: 'abc' }, { type: 'model_output', content: [{ type: 'text', text }] }],
   });
   const fail = (code: number) => () => Response.json({ error: { code: 'x', message: 'sir me dard' } }, { status: code });
@@ -78,7 +78,7 @@ describe('the request to Gemini', () => {
     // Spaces picked up while copying the key are dropped.
     expect(sent[0]!.headers.get('x-goog-api-key')).toBe('test-only');
     expect(sent[0]!.body).toMatchObject({
-      model: 'gemini-helium', generation_config: { thinking_level: 'low' },
+      model: 'gemini-3.5-flash-lite', generation_config: { thinking_level: 'minimal' },
       response_format: { type: 'text', mime_type: 'application/json', schema: { type: 'object', required: ['about_health', 'doctors', 'urgency'] } },
     });
     expect(JSON.stringify(sent[0]!.body)).not.toContain('$schema');
@@ -89,10 +89,10 @@ describe('the request to Gemini', () => {
     expect(sent[0]!.body).toHaveProperty('store', false);
   });
   it('uses the model the site owner chose', async () => {
-    vi.stubEnv('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+    vi.stubEnv('GEMINI_MODEL', 'gemini-3.8-flash');
     google(reply(good));
     await ask();
-    expect(sent[0]!.body).toHaveProperty('model', 'gemini-3.5-flash-lite');
+    expect(sent[0]!.body).toMatchObject({ model: 'gemini-3.8-flash', generation_config: { thinking_level: 'low' } });
   });
   it('tries once more when Google is overloaded', async () => {
     google(fail(503), reply(good));
@@ -119,11 +119,18 @@ describe('the request to Gemini', () => {
     expect(await ask()).toBe(rules);
     expect(JSON.stringify(log.mock.calls)).not.toContain('dard');
   });
+  it('gives up on a slow reply and uses the rules', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new DOMException('slow', 'TimeoutError')));
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => { init.signal!.throwIfAborted(); });
+    expect(await ask()).toBe(rules);
+    expect(timeout.mock.calls[0]![0]).toBeLessThanOrEqual(6_000);
+  });
   it('can check the key without sending any symptoms', async () => {
-    google(() => Response.json({ name: 'models/gemini-helium' }), fail(400));
+    google(() => Response.json({ name: 'models/gemini-3.5-flash-lite' }), fail(400));
     expect(await aiWorks()).toBe(true);
     expect(await aiWorks()).toBe(false);
-    expect(sent[0]).toMatchObject({ url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-helium', body: null });
+    expect(sent[0]).toMatchObject({ url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite', body: null });
   });
   it('is off without a key', () => {
     expect(aiEnabled()).toBe(true);

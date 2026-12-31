@@ -5,7 +5,12 @@ import type { Phrase, Triage, Who } from './triage';
 
 /** Off unless the site owner adds a key. Everything works without it. */
 export const aiEnabled = () => Boolean(process.env.GEMINI_API_KEY?.trim());
-const model = () => process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+/** Someone is waiting, so the default is Google's fastest text model. gemini-helium took over 11 seconds on a free key. */
+const model = () => process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
+/** The least thinking each model allows. Larger models refuse "minimal". */
+const thinking = () => (/flash-lite|helium/.test(model()) ? 'minimal' : 'low');
+/** After this, people get the written rules. */
+const WAIT_MS = 6_000;
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 /** The key goes in a header, never in the address, so it cannot end up in a log. */
@@ -51,11 +56,11 @@ async function askGemini(text: string, who: Who, country: Country): Promise<z.in
       system_instruction: system(country),
       input: `Who it is for: ${who}\n\n<symptoms>\n${text}\n</symptoms>`,
       response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
-      generation_config: { thinking_level: 'low', max_output_tokens: 4000 },
+      generation_config: { thinking_level: thinking(), max_output_tokens: 4000 },
       // Google keeps every request unless told not to.
       store: false,
     }),
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(WAIT_MS),
   };
   let res = await fetch(`${API}/interactions`, request);
   // One more try when Google is overloaded. A used-up quota (429) will not clear in time.
